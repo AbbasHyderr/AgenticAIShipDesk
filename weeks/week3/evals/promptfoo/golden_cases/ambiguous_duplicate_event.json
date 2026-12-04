@@ -1,0 +1,16 @@
+{
+  "id": "ambiguous_duplicate_event",
+  "category": "ambiguous",
+  "event": {
+    "shipment_id": "SHIP-AMB-004",
+    "carrier": "dhl",
+    "raw_payload": {
+      "ambiguous": true,
+      "exception_type_hint": "customs_hold",
+      "ambiguous_reason": "Duplicate HE event for same shipment within 5 minutes; could be feed replay."
+    }
+  },
+  "expect": {
+    "recommended_action": "needs_human_review"
+  }
+}

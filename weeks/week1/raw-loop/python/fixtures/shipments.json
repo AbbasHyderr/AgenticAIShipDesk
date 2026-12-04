@@ -1,0 +1,99 @@
+{
+  "SHIP-HE-001": {
+    "shipment_id": "SHIP-HE-001",
+    "carrier": "dhl",
+    "origin": "Shanghai, CN",
+    "destination": "Chicago, US",
+    "commodity": "consumer electronics",
+    "sla_hours": 120,
+    "current_exception": {
+      "event_code": "HE",
+      "description": "Held at customs",
+      "location_country": "CN",
+      "occurred_at": "2026-02-17T09:30:00Z"
+    },
+    "scans": [
+      {
+        "event_code": "PU",
+        "location": "Shanghai, CN",
+        "occurred_at": "2026-02-15T08:00:00Z",
+        "note": "Picked up from shipper"
+      },
+      {
+        "event_code": "AR",
+        "location": "Shanghai PVG, CN",
+        "occurred_at": "2026-02-16T14:00:00Z",
+        "note": "Arrived at origin gateway"
+      },
+      {
+        "event_code": "HE",
+        "location": "Shanghai customs, CN",
+        "occurred_at": "2026-02-17T09:30:00Z",
+        "note": "Held pending customs clearance"
+      }
+    ]
+  },
+  "SHIP-CC-002": {
+    "shipment_id": "SHIP-CC-002",
+    "carrier": "maersk",
+    "origin": "Rotterdam, NL",
+    "destination": "Newark, US",
+    "commodity": "pharmaceuticals",
+    "sla_hours": 240,
+    "cold_chain": {
+      "required_celsius_min": 2,
+      "required_celsius_max": 8,
+      "latest_reading_celsius": 14.2,
+      "reading_at": "2026-03-04T11:15:00Z"
+    },
+    "current_exception": {
+      "event_code": "XL",
+      "description": "Cold-chain temperature excursion",
+      "location_country": "NL",
+      "occurred_at": "2026-03-04T11:15:00Z"
+    },
+    "scans": [
+      {
+        "event_code": "PU",
+        "location": "Rotterdam, NL",
+        "occurred_at": "2026-03-03T06:00:00Z",
+        "note": "Reefer container picked up"
+      },
+      {
+        "event_code": "AR",
+        "location": "Rotterdam port, NL",
+        "occurred_at": "2026-03-03T18:40:00Z",
+        "note": "Arrived at ocean terminal"
+      },
+      {
+        "event_code": "XL",
+        "location": "Rotterdam port, NL",
+        "occurred_at": "2026-03-04T11:15:00Z",
+        "note": "Temperature 14.2C, above the 2-8C range"
+      }
+    ]
+  },
+  "SHIP-XL-003": {
+    "shipment_id": "SHIP-XL-003",
+    "carrier": "regional_ground",
+    "origin": "Dallas, US",
+    "destination": "Denver, US",
+    "commodity": "auto parts",
+    "sla_hours": 48,
+    "current_exception": {
+      "event_code": "XL",
+      "description": "Missed scan past SLA",
+      "location_country": "US",
+      "occurred_at": "2026-04-09T18:00:00Z",
+      "hours_since_last_scan": 54
+    },
+    "scans": [
+      {
+        "event_code": "PU",
+        "location": "Dallas, US",
+        "occurred_at": "2026-04-07T12:00:00Z",
+        "note": "Picked up from shipper"
+      }
+    ]
+  }
+}

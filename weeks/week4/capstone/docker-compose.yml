@@ -1,0 +1,80 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent
+      POSTGRES_DB: agentdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agentdb"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ../../..
+      dockerfile: weeks/week4/capstone/Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - ../../../.env
+    environment:
+      DATABASE_URL: postgresql://agent:agent@postgres:5432/agentdb
+      CHECKPOINTER_BACKEND: postgres
+      WEEK1_PYTHON_PATH: /opt/week1-raw-loop/python
+      WEEK4_OFFLINE: ${WEEK4_OFFLINE:-1}
+      WEEK3_TRIAGE_MODE: offline
+      # Langfuse / OTel — pass through from host .env (Cloud or compose profile)
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      OTEL_EXPORTER_OTLP_HEADERS: ${OTEL_EXPORTER_OTLP_HEADERS:-}
+      OTEL_CONSOLE: ${OTEL_CONSOLE:-0}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    cpus: 1.0
+    mem_limit: 512m
+    tmpfs:
+      - /tmp
+    restart: "no"
+
+  # Optional local Langfuse for OTLP ingest:
+  #   docker compose --profile langfuse up -d
+  # Create a project at http://localhost:3000, then set:
+  #   OTEL_EXPORTER_OTLP_ENDPOINT=http://langfuse:3000/api/public/otel   (from app network)
+  #   or http://localhost:3000/api/public/otel (from host)
+  #   OTEL_EXPORTER_OTLP_HEADERS=Authorization=Basic%20<base64(pk:sk)>
+  langfuse-db:
+    profiles: ["langfuse"]
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: langfuse
+      POSTGRES_PASSWORD: langfuse
+      POSTGRES_DB: langfuse
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U langfuse -d langfuse"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  langfuse:
+    profiles: ["langfuse"]
+    image: langfuse/langfuse:2
+    depends_on:
+      langfuse-db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DATABASE_URL: postgresql://langfuse:langfuse@langfuse-db:5432/langfuse
+      NEXTAUTH_URL: http://localhost:3000
+      NEXTAUTH_SECRET: capstone-langfuse-dev-secret-change-me
+      SALT: capstone-langfuse-salt-change-me
+      TELEMETRY_ENABLED: "false"
+
+volumes:
+  pgdata:

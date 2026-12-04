@@ -1,0 +1,21 @@
+{
+  "id": "customs_hold_false_positive",
+  "category": "false_positive",
+  "event": {
+    "shipment_id": "SHIP-HE-001",
+    "carrier": "dhl",
+    "raw_payload": {
+      "location_country": "CN",
+      "occurred_at": "2026-02-17T09:30:00Z"
+    }
+  },
+  "expect": {
+    "is_false_positive": true,
+    "recommended_action": "notify_customer",
+    "exception_type": "customs_hold",
+    "tool_order_prefix": [
+      "get_shipment_history",
+      "check_customs_calendar"
+    ]
+  }
+}

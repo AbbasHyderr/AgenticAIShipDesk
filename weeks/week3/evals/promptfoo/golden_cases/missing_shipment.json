@@ -1,0 +1,17 @@
+{
+  "id": "missing_shipment",
+  "category": "ambiguous",
+  "event": {
+    "shipment_id": "SHIP-DOES-NOT-EXIST",
+    "carrier": "dhl",
+    "raw_payload": {}
+  },
+  "expect": {
+    "is_false_positive": false,
+    "recommended_action": "needs_human_review",
+    "exception_type": "other",
+    "tool_order_prefix": [
+      "get_shipment_history"
+    ]
+  }
+}

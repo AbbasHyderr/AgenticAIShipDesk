@@ -1,0 +1,19 @@
+{
+  "id": "cold_chain_synthetic_kind",
+  "category": "genuine",
+  "event": {
+    "shipment_id": "SHIP-CC-002",
+    "carrier": "maersk",
+    "event_code": "XL",
+    "raw_payload": {
+      "location_country": "NL",
+      "occurred_at": "2026-03-04T11:15:00Z",
+      "kind": "cold_chain"
+    }
+  },
+  "expect": {
+    "exception_type": "cold_chain",
+    "is_false_positive": false,
+    "recommended_action": "escalate_carrier"
+  }
+}

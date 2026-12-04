@@ -1,0 +1,20 @@
+{
+  "id": "ad_appointment_miss_reroute",
+  "category": "high_stakes",
+  "event": {
+    "shipment_id": "SHIP-HE-001",
+    "carrier": "dhl",
+    "event_code": "AD",
+    "raw_payload": {
+      "location_country": "DE",
+      "occurred_at": "2026-05-01T08:00:00Z",
+      "force_reroute": true,
+      "notes": "Appointment delivery miss"
+    }
+  },
+  "expect": {
+    "recommended_action": "recommend_reroute",
+    "exception_type": "carrier_delay",
+    "is_false_positive": false
+  }
+}

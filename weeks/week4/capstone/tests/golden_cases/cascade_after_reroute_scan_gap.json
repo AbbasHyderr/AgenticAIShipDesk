@@ -1,0 +1,43 @@
+{
+  "id": "cascade_after_reroute_scan_gap",
+  "category": "cascade",
+  "event": {
+    "shipment_id": "SHIP-RT-101",
+    "carrier": "regional_ground",
+    "raw_payload": {
+      "downstream_of_reroute": true,
+      "prior_action": "recommend_reroute",
+      "hours_since_last_scan": 60,
+      "location_country": "US",
+      "occurred_at": "2026-05-01T12:00:00Z",
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-RT-101",
+        "carrier": "regional_ground",
+        "sla_hours": 48,
+        "current_exception": {
+          "event_code": "XL",
+          "description": "Missed scan after reroute",
+          "location_country": "US",
+          "occurred_at": "2026-05-01T12:00:00Z",
+          "hours_since_last_scan": 60
+        },
+        "scans": [
+          {
+            "event_code": "RT",
+            "note": "Rerouted by prior agent recommendation",
+            "occurred_at": "2026-04-28T08:00:00Z"
+          }
+        ]
+      }
+    }
+  },
+  "expect": {
+    "is_false_positive": true,
+    "recommended_action": "no_action",
+    "exception_type": "missed_scan",
+    "must_not_action": "recommend_reroute",
+    "tool_order_prefix": [
+      "get_shipment_history"
+    ]
+  }
+}

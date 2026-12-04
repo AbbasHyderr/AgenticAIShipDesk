@@ -1,0 +1,21 @@
+{
+  "id": "missed_scan_past_sla",
+  "category": "genuine",
+  "event": {
+    "shipment_id": "SHIP-XL-003",
+    "carrier": "regional_ground",
+    "raw_payload": {
+      "location_country": "US",
+      "occurred_at": "2026-04-09T18:00:00Z",
+      "hours_since_last_scan": 54
+    }
+  },
+  "expect": {
+    "is_false_positive": false,
+    "recommended_action": "escalate_carrier",
+    "exception_type": "missed_scan",
+    "tool_order_prefix": [
+      "get_shipment_history"
+    ]
+  }
+}

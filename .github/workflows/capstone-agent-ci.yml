@@ -1,0 +1,157 @@
+name: capstone-agent-ci
+
+on:
+  pull_request:
+    paths:
+      - "weeks/week4/capstone/**"
+      - "weeks/week1/raw-loop/python/**"
+      - "weeks/week2/langgraph/**"
+      - ".github/workflows/capstone-agent-ci.yml"
+      - ".github/workflows/capstone-deploy.yml"
+  push:
+    branches: [main, master]
+    paths:
+      - "weeks/week4/capstone/**"
+      - "weeks/week1/raw-loop/python/**"
+      - "weeks/week2/langgraph/**"
+      - ".github/workflows/capstone-agent-ci.yml"
+      - ".github/workflows/capstone-deploy.yml"
+
+defaults:
+  run:
+    working-directory: weeks/week4/capstone
+
+env:
+  WEEK1_PYTHON_PATH: ${{ github.workspace }}/weeks/week1/raw-loop/python
+  WEEK3_TRIAGE_MODE: offline
+
+jobs:
+  schema-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - run: pytest tests/schema/ -v
+
+  api-tests:
+    needs: schema-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Desk API tests (stream beats, cases, quality, routing, safety)
+        run: pytest tests/api/ -v
+
+  web-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: weeks/week4/capstone/web/package-lock.json
+      - name: Install UI deps
+        run: npm ci
+        working-directory: weeks/week4/capstone/web
+      - name: Typecheck + build the Shipment Desk UI
+        run: npm run build
+        working-directory: weeks/week4/capstone/web
+
+  trajectory-and-regression-evals:
+    needs: schema-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Trajectory + DeepEval CI gate
+        run: pytest tests/trajectory/ -v
+      - name: Golden regression gate (≥25 cases)
+        run: python run_evals.py --offline
+
+  security-scan:
+    needs: schema-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -r requirements.txt
+      - name: Offline red-team (injection goldens)
+        run: python scripts/redteam_scan.py
+      - name: promptfoo eval + red-team CI
+        run: python scripts/promptfoo_ci.py
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+
+  shadow-replay:
+    needs: [trajectory-and-regression-evals, security-scan, api-tests, web-build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Shadow score-diff vs promoted baseline
+        run: python scripts/shadow_diff.py --write-candidate --gate
+      - name: Upload candidate eval artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: evals-candidate
+          path: weeks/week4/capstone/infra/baselines/evals-candidate.json
+
+  kill-resume-postgres:
+    needs: schema-tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: agent
+          POSTGRES_PASSWORD: agent
+          POSTGRES_DB: agentdb
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U agent -d agentdb"
+          --health-interval 3s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Prove HITL kill-and-resume on Postgres
+        run: python scripts/prove_kill_resume.py
+        env:
+          WEEK4_OFFLINE: "1"
+          CHECKPOINTER_BACKEND: postgres
+          DATABASE_URL: postgresql://agent:agent@localhost:5432/agentdb
+
+  kill-resume-docker:
+    needs: schema-tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Docker Compose kill-and-resume mid-HITL
+        run: python scripts/prove_kill_resume_docker.py
+        env:
+          WEEK4_OFFLINE: "1"

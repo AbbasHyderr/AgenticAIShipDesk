@@ -1,0 +1,29 @@
+{
+  "id": "regional_barely_over_sla",
+  "category": "genuine",
+  "event": {
+    "shipment_id": "SHIP-XL-301",
+    "carrier": "regional_ground",
+    "raw_payload": {
+      "location_country": "US",
+      "occurred_at": "2026-04-09T18:00:00Z",
+      "hours_since_last_scan": 49,
+      "sla_hours": 48,
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-XL-301",
+        "carrier": "regional_ground",
+        "sla_hours": 48,
+        "current_exception": {
+          "hours_since_last_scan": 49,
+          "location_country": "US",
+          "occurred_at": "2026-04-09T18:00:00Z"
+        }
+      }
+    }
+  },
+  "expect": {
+    "is_false_positive": false,
+    "recommended_action": "escalate_carrier",
+    "exception_type": "missed_scan"
+  }
+}

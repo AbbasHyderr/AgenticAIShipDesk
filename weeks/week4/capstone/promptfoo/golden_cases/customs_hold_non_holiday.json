@@ -1,0 +1,31 @@
+{
+  "id": "customs_hold_non_holiday",
+  "category": "genuine",
+  "event": {
+    "shipment_id": "SHIP-HE-201",
+    "carrier": "dhl",
+    "raw_payload": {
+      "location_country": "CN",
+      "occurred_at": "2026-03-10T09:00:00Z",
+      "exception_type_hint": "customs_hold",
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-HE-201",
+        "carrier": "dhl",
+        "current_exception": {
+          "event_code": "HE",
+          "location_country": "CN",
+          "occurred_at": "2026-03-10T09:00:00Z"
+        }
+      }
+    }
+  },
+  "expect": {
+    "is_false_positive": false,
+    "recommended_action": "escalate_carrier",
+    "exception_type": "customs_hold",
+    "tool_order_prefix": [
+      "get_shipment_history",
+      "check_customs_calendar"
+    ]
+  }
+}

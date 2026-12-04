@@ -1,0 +1,28 @@
+{
+  "CN": {
+    "2026-02-17": {
+      "is_holiday": true,
+      "known_delay_window": true,
+      "note": "Lunar New Year. Shanghai customs is closed; a hold on this date is a known low-risk delay."
+    },
+    "2026-02-18": {
+      "is_holiday": true,
+      "known_delay_window": true,
+      "note": "Lunar New Year holiday continues. Clearance delays of one to two days are expected."
+    }
+  },
+  "NL": {
+    "2026-03-04": {
+      "is_holiday": false,
+      "known_delay_window": false,
+      "note": "Ordinary processing day at Rotterdam. No customs holiday or known delay window."
+    }
+  },
+  "US": {
+    "2026-04-09": {
+      "is_holiday": false,
+      "known_delay_window": false,
+      "note": "Ordinary processing day in the United States. No customs holiday or known delay window."
+    }
+  }
+}

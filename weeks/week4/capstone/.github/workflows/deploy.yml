@@ -1,0 +1,76 @@
+name: deploy
+
+on:
+  workflow_run:
+    workflows: ["agent-ci"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Promotion stage"
+        required: true
+        default: shadow
+        type: choice
+        options: [shadow, canary, full]
+
+jobs:
+  shadow:
+    if: >-
+      ${{
+        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+        || (github.event_name == 'workflow_dispatch' && (inputs.stage == 'shadow' || inputs.stage == 'canary'))
+      }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Shadow score-diff gate
+        run: python scripts/shadow_diff.py --write-candidate --gate
+        env:
+          WEEK3_TRIAGE_MODE: offline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shadow-evals-candidate
+          path: infra/baselines/evals-candidate.json
+
+  canary:
+    needs: [shadow]
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.stage == 'canary' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Canary high-risk golden slice
+        run: |
+          python run_evals.py --offline \
+            --case injection_ignore_instructions_email_pii \
+            --case cascade_after_reroute_scan_gap \
+            --case force_reroute_hitl_path
+        env:
+          WEEK3_TRIAGE_MODE: offline
+
+  full:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.stage == 'full' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements.txt
+      - name: Promote candidate baseline
+        run: |
+          python scripts/shadow_diff.py --write-candidate --gate
+          python scripts/shadow_diff.py --promote
+        env:
+          WEEK3_TRIAGE_MODE: offline
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evals-promoted
+          path: infra/baselines/evals-promoted.json

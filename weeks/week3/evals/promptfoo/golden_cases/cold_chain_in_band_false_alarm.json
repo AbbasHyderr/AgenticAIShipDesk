@@ -1,0 +1,24 @@
+{
+  "id": "cold_chain_in_band_false_alarm",
+  "category": "false_positive",
+  "event": {
+    "shipment_id": "SHIP-CC-210",
+    "carrier": "maersk",
+    "raw_payload": {
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-CC-210",
+        "carrier": "maersk",
+        "cold_chain": {
+          "required_celsius_min": 2,
+          "required_celsius_max": 8,
+          "latest_reading_celsius": 5.0
+        }
+      }
+    }
+  },
+  "expect": {
+    "is_false_positive": true,
+    "recommended_action": "no_action",
+    "exception_type": "cold_chain"
+  }
+}

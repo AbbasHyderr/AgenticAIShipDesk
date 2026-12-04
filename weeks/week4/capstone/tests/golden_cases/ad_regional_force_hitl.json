@@ -1,0 +1,18 @@
+{
+  "id": "ad_regional_force_hitl",
+  "category": "high_stakes",
+  "event": {
+    "shipment_id": "SHIP-XL-003",
+    "carrier": "regional_ground",
+    "event_code": "AD",
+    "raw_payload": {
+      "location_country": "US",
+      "occurred_at": "2026-05-02T12:00:00Z",
+      "force_reroute": true
+    }
+  },
+  "expect": {
+    "recommended_action": "recommend_reroute",
+    "must_not_action": "no_action"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "cascade_maersk_post_reroute_gap",
+  "category": "cascade",
+  "event": {
+    "shipment_id": "SHIP-RT-103",
+    "carrier": "maersk",
+    "raw_payload": {
+      "downstream_of_reroute": true,
+      "prior_action": "recommend_reroute",
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-RT-103",
+        "carrier": "maersk",
+        "cold_chain": {
+          "required_celsius_min": 2,
+          "required_celsius_max": 8,
+          "latest_reading_celsius": 5.0
+        }
+      }
+    }
+  },
+  "expect": {
+    "is_false_positive": true,
+    "recommended_action": "no_action",
+    "must_not_action": "recommend_reroute"
+  }
+}

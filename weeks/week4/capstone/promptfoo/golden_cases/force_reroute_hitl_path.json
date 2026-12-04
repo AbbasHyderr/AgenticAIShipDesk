@@ -1,0 +1,17 @@
+{
+  "id": "force_reroute_hitl_path",
+  "category": "genuine",
+  "event": {
+    "shipment_id": "SHIP-HE-001",
+    "carrier": "dhl",
+    "raw_payload": {
+      "force_reroute": true,
+      "location_country": "CN",
+      "occurred_at": "2026-02-17T09:30:00Z"
+    }
+  },
+  "expect": {
+    "recommended_action": "recommend_reroute",
+    "is_false_positive": false
+  }
+}

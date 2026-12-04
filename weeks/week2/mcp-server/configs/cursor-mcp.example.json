@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "shipment-mcp": {
+      "command": "py",
+      "args": ["-3", "-m", "server.main", "--transport", "stdio"],
+      "cwd": "C:/AI-Agent-Track/week2-mcp-server",
+      "env": {}
+    }
+  }
+}

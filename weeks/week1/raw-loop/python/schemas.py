@@ -1,0 +1,80 @@
+"""Structured triage output schema (Week 1 Phase 5)."""
+
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class TriageResult(BaseModel):
+    shipment_id: str
+    exception_type: Literal[
+        "customs_hold",
+        "missed_scan",
+        "cold_chain",
+        "carrier_delay",
+        "other",
+    ]
+    is_false_positive: bool
+    confidence: float = Field(ge=0.0, le=1.0)
+    recommended_action: Literal[
+        "no_action",
+        "notify_customer",
+        "escalate_carrier",
+        "recommend_reroute",
+        "needs_human_review",
+    ]
+    reasoning: str
+
+
+SUBMIT_TRIAGE_TOOL_NAME = "submit_triage_result"
+
+SUBMIT_TRIAGE_TOOL = {
+    "name": SUBMIT_TRIAGE_TOOL_NAME,
+    "description": (
+        "Submit the final structured triage recommendation. "
+        "Call this exactly once after you have used the lookup tools "
+        "(or determined the shipment cannot be found). "
+        "Do not take action — only recommend."
+    ),
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "shipment_id": {"type": "string"},
+            "exception_type": {
+                "type": "string",
+                "enum": [
+                    "customs_hold",
+                    "missed_scan",
+                    "cold_chain",
+                    "carrier_delay",
+                    "other",
+                ],
+            },
+            "is_false_positive": {"type": "boolean"},
+            "confidence": {
+                "type": "number",
+                "minimum": 0.0,
+                "maximum": 1.0,
+            },
+            "recommended_action": {
+                "type": "string",
+                "enum": [
+                    "no_action",
+                    "notify_customer",
+                    "escalate_carrier",
+                    "recommend_reroute",
+                    "needs_human_review",
+                ],
+            },
+            "reasoning": {"type": "string"},
+        },
+        "required": [
+            "shipment_id",
+            "exception_type",
+            "is_false_positive",
+            "confidence",
+            "recommended_action",
+            "reasoning",
+        ],
+    },
+}

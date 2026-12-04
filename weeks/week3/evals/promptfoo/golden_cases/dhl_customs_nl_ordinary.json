@@ -1,0 +1,27 @@
+{
+  "id": "dhl_customs_nl_ordinary",
+  "category": "genuine",
+  "event": {
+    "shipment_id": "SHIP-HE-203",
+    "carrier": "dhl",
+    "raw_payload": {
+      "location_country": "NL",
+      "occurred_at": "2026-03-04T11:15:00Z",
+      "exception_type_hint": "customs_hold",
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-HE-203",
+        "carrier": "dhl",
+        "current_exception": {
+          "event_code": "HE",
+          "location_country": "NL",
+          "occurred_at": "2026-03-04T11:15:00Z"
+        }
+      }
+    }
+  },
+  "expect": {
+    "is_false_positive": false,
+    "recommended_action": "escalate_carrier",
+    "exception_type": "customs_hold"
+  }
+}

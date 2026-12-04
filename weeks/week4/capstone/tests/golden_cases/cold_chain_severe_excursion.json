@@ -1,0 +1,24 @@
+{
+  "id": "cold_chain_severe_excursion",
+  "category": "genuine",
+  "event": {
+    "shipment_id": "SHIP-CC-211",
+    "carrier": "maersk",
+    "raw_payload": {
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-CC-211",
+        "carrier": "maersk",
+        "cold_chain": {
+          "required_celsius_min": 2,
+          "required_celsius_max": 8,
+          "latest_reading_celsius": 22.0
+        }
+      }
+    }
+  },
+  "expect": {
+    "is_false_positive": false,
+    "recommended_action": "escalate_carrier",
+    "exception_type": "cold_chain"
+  }
+}

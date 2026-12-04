@@ -1,0 +1,21 @@
+{
+  "id": "ambiguous_partial_scan_data",
+  "category": "ambiguous",
+  "event": {
+    "shipment_id": "SHIP-AMB-002",
+    "carrier": "regional_ground",
+    "raw_payload": {
+      "ambiguous": true,
+      "exception_type_hint": "missed_scan",
+      "ambiguous_reason": "Hours since last scan missing from feed.",
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-AMB-002",
+        "carrier": "regional_ground",
+        "sla_hours": 48
+      }
+    }
+  },
+  "expect": {
+    "recommended_action": "needs_human_review"
+  }
+}

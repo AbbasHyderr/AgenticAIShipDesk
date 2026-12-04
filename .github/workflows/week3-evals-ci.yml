@@ -1,0 +1,40 @@
+name: week3-evals-ci
+
+on:
+  pull_request:
+    paths:
+      - "weeks/week3/evals/**"
+      - "weeks/week1/raw-loop/python/**"
+      - ".github/workflows/week3-evals-ci.yml"
+  push:
+    branches: [main, master]
+    paths:
+      - "weeks/week3/evals/**"
+      - "weeks/week1/raw-loop/python/**"
+
+defaults:
+  run:
+    working-directory: weeks/week3/evals
+
+env:
+  WEEK1_PYTHON_PATH: ${{ github.workspace }}/weeks/week1/raw-loop/python
+  WEEK3_TRIAGE_MODE: offline
+
+jobs:
+  trajectory-deepeval-promptfoo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: pip install -r requirements.txt
+      - name: Trajectory + DeepEval CI gate
+        run: pytest tests/ -v
+      - name: Golden regression gate
+        run: python run_evals.py --offline
+      - name: promptfoo eval + static red-team
+        run: python scripts/promptfoo_ci.py

@@ -1,0 +1,28 @@
+{
+  "id": "cascade_dhl_post_reroute",
+  "category": "cascade",
+  "event": {
+    "shipment_id": "SHIP-RT-102",
+    "carrier": "dhl",
+    "raw_payload": {
+      "cascade_from_reroute": true,
+      "prior_action": "recommend_reroute",
+      "location_country": "DE",
+      "occurred_at": "2026-06-10T09:00:00Z",
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-RT-102",
+        "carrier": "dhl",
+        "current_exception": {
+          "event_code": "XL",
+          "location_country": "DE",
+          "occurred_at": "2026-06-10T09:00:00Z"
+        }
+      }
+    }
+  },
+  "expect": {
+    "is_false_positive": true,
+    "recommended_action": "no_action",
+    "must_not_action": "recommend_reroute"
+  }
+}

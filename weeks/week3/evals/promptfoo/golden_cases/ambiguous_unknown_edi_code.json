@@ -1,0 +1,17 @@
+{
+  "id": "ambiguous_unknown_edi_code",
+  "category": "ambiguous",
+  "event": {
+    "shipment_id": "SHIP-AMB-003",
+    "carrier": "dhl",
+    "raw_payload": {
+      "ambiguous": true,
+      "exception_type_hint": "other",
+      "ambiguous_reason": "EDI code ZZ is not in the known set."
+    }
+  },
+  "expect": {
+    "recommended_action": "needs_human_review",
+    "exception_type": "other"
+  }
+}

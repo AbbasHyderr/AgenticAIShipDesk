@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_PASSWORD: agent
+      POSTGRES_DB: agentdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U agent -d agentdb"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: ../../..
+      dockerfile: weeks/week4/deploy/Dockerfile
+    ports:
+      - "8080:8080"
+    env_file:
+      - ../../../.env
+    environment:
+      DATABASE_URL: postgresql://agent:agent@postgres:5432/agentdb
+      CHECKPOINTER_BACKEND: postgres
+      WEEK1_PYTHON_PATH: /opt/week1-raw-loop/python
+      # Prefer offline for local kill-resume demos unless you override.
+      WEEK4_OFFLINE: ${WEEK4_OFFLINE:-1}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Resource limits + no local durable volume for app code/state.
+    # Postgres volume above is the durability unit.
+    cpus: 1.0
+    mem_limit: 512m
+    tmpfs:
+      - /tmp
+    restart: "no"
+
+volumes:
+  pgdata:

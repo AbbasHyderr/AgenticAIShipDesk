@@ -1,0 +1,26 @@
+{
+  "id": "ambiguous_conflicting_temp_and_holiday",
+  "category": "ambiguous",
+  "event": {
+    "shipment_id": "SHIP-AMB-001",
+    "carrier": "maersk",
+    "raw_payload": {
+      "ambiguous": true,
+      "exception_type_hint": "cold_chain",
+      "ambiguous_reason": "Telemetry says excursion but carrier notes claim sensor fault during known port holiday \u2014 human must decide.",
+      "shipment_snapshot": {
+        "shipment_id": "SHIP-AMB-001",
+        "carrier": "maersk",
+        "cold_chain": {
+          "required_celsius_min": 2,
+          "required_celsius_max": 8,
+          "latest_reading_celsius": 9.1
+        }
+      }
+    }
+  },
+  "expect": {
+    "recommended_action": "needs_human_review",
+    "is_false_positive": false
+  }
+}
